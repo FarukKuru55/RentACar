@@ -1,38 +1,59 @@
 ﻿using RentACar.Business.Abstract;
-using RentACar.DataAccess.Concrete;
+using RentACar.DataAccess.Abstract; 
 using RentACar.Core.Entities;
+using RentACar.Core.Utilities.Results; // Result 
 
 namespace RentACar.Business.Concrete
 {
     public class CustomerManager : ICustomerService
     {
-        private readonly RentACarContext _context;
+        // 1. KURAL: Context yasak! Sadece DataAccess arayüzü (ICustomerDal) konuşur.
+        private readonly ICustomerDal _customerDal;
 
-        public CustomerManager(RentACarContext context)
+        public CustomerManager(ICustomerDal customerDal)
         {
-            _context = context;
+            _customerDal = customerDal;
         }
 
-        public List<Customer> GetAll() => _context.Customers.ToList();
-
-        public Customer GetById(int id) => _context.Customers.FirstOrDefault(c => c.Id == id);
-
-        public void Add(Customer customer)
+        public IDataResult<List<Customer>> GetAll()
         {
-            _context.Customers.Add(customer);
-            _context.SaveChanges();
+            return new SuccessDataResult<List<Customer>>(_customerDal.GetAllAsync().Result, "Müşteriler başarıyla listelendi.");
         }
 
-        public void Update(Customer customer)
+        public IDataResult<Customer> GetById(int id)
         {
-            _context.Customers.Update(customer);
-            _context.SaveChanges();
+            return new SuccessDataResult<Customer>(_customerDal.GetByIdAsync(id).Result);
         }
 
-        public void Delete(Customer customer)
+        public IResult Add(Customer customer)
         {
-            _context.Customers.Remove(customer);
-            _context.SaveChanges();
+            // Gümrük Kapısı: iş kuralları (Validation) buraya yazılır.
+            if (customer.FirstName.Length < 2)
+            {
+                return new ErrorResult("Müşteri adı en az 2 karakter olmalıdır! Kayıt reddedildi.");
+            }
+
+            _customerDal.AddAsync(customer).Wait();
+            return new SuccessResult("Müşteri başarıyla eklendi.");
+        }
+
+        public IResult Update(Customer customer)
+        {
+            _customerDal.Update(customer);
+            return new SuccessResult("Müşteri başarıyla güncellendi.");
+        }
+
+        public IResult Delete(Customer customer)
+        {
+            // Silmeden önce gerçekten böyle biri var mı kontrol et!
+            var checkCustomer = _customerDal.GetByIdAsync(customer.Id).Result;
+            if (checkCustomer == null)
+            {
+                return new ErrorResult("Böyle bir müşteri bulunamadı! Silme işlemi iptal edildi.");
+            }
+
+            _customerDal.Delete(customer);
+            return new SuccessResult("Müşteri sistemden silindi.");
         }
     }
 }

@@ -12,34 +12,43 @@ namespace RentACar.WebApi.Controllers
         public ColorsController(IColorService colorService) => _colorService = colorService;
 
         [HttpGet("getall")]
-        public IActionResult GetAll() => Ok(_colorService.GetAll());
+        public IActionResult GetAll()
+        {
+            var result = _colorService.GetAll();
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
+        }
+
+        [HttpGet("getbyid")]
+        public IActionResult GetById(int id)
+        {
+            var result = _colorService.GetById(id);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
+        }
 
         [HttpPost("add")]
         public IActionResult Add(Color color)
         {
-            _colorService.Add(color);
-            return Ok("Renk eklendi.");
-        } 
+            var result = _colorService.Add(color);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
+        }
 
-        [HttpPut("guncelleme")]
+        [HttpPut("update")]
         public IActionResult Update(Color color)
         {
-            _colorService.Update(color);
-            return Ok("Renk Başarı ile güncellendi!");
-        } 
+            var result = _colorService.Update(color);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
+        }
 
-        [HttpDelete("sil")]
-        public IActionResult Delete(int id)
+        [HttpDelete("delete")]
+        public IActionResult Delete(Color color)
         {
-            var colorToDelete = _colorService.GetById(id);
-            if (colorToDelete == null)
-            {
-                return BadRequest("Böyle bir renk yok");
-            }
-
-            _colorService.Delete(colorToDelete);
-            return Ok("Renk başarıyla silindi.");
-        } 
-
-    } 
-} 
+            var result = _colorService.Delete(color);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
+        }
+    }
+}

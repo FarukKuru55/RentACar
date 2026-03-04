@@ -10,7 +10,6 @@ namespace RentACar.WebApi.Controllers
     {
         private readonly ICarService _carService;
 
-        // Controller sadece Service'i tanır, Context'i değil!
         public CarsController(ICarService carService)
         {
             _carService = carService;
@@ -20,40 +19,48 @@ namespace RentACar.WebApi.Controllers
         public IActionResult GetAll()
         {
             var result = _carService.GetAll();
-            return Ok(result);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
+        }
+
+        [HttpGet("getbyid")]
+        public IActionResult GetById(int id)
+        {
+            var result = _carService.GetById(id);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
+        }
+
+        [HttpGet("getcardetails")]
+        public IActionResult GetCarDetails()
+        {
+            var result = _carService.GetCarDetails();
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
         }
 
         [HttpPost("add")]
         public IActionResult Add(Car car)
         {
-            _carService.Add(car);
-            return Ok("Araba başarıyla eklendi.");
+            var result = _carService.Add(car);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
         }
 
         [HttpPut("update")]
         public IActionResult Update(Car car)
         {
-            _carService.Update(car);
-            return Ok("Araba başarıyla güncellendi.");
+            var result = _carService.Update(car);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
         }
 
         [HttpDelete("delete")]
-        public IActionResult Delete(int id)
+        public IActionResult Delete(Car car)
         {
-            var carToDelete = _carService.GetById(id);
-            if (carToDelete == null)
-            {
-                return BadRequest("Silinecek araba bulunamadı.");
-            }
-            _carService.Delete(carToDelete);
-            return Ok("Araba başarıyla silindi.");
-        }
-
-        [HttpGet("getcarddetails")]
-        public IActionResult GetCarDetails()
-        {
-            var result = _carService.GetCarDetails();
-            return Ok(result);
+            var result = _carService.Delete(car);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
         }
     }
 }

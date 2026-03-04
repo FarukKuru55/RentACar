@@ -1,62 +1,57 @@
 ﻿using RentACar.Business.Abstract;
-using RentACar.DataAccess.Concrete;
+using RentACar.DataAccess.Abstract; 
 using RentACar.Core.Entities;
 using RentACar.Core.DTOs;
+using RentACar.Core.Utilities.Results;
 
 namespace RentACar.Business.Concrete
 {
     public class CarManager : ICarService
     {
-        private readonly RentACarContext _context;
+        private readonly ICarDal _carDal;
 
-        public CarManager(RentACarContext context)
+        public CarManager(ICarDal carDal)
         {
-            _context = context;
+            _carDal = carDal;
         }
 
-        public List<Car> GetAll()
+        public IDataResult<List<Car>> GetAll()
         {
-            return _context.Cars.ToList();
+            return new SuccessDataResult<List<Car>>(_carDal.GetAllAsync().Result, "Arabalar listelendi.");
         }
 
-        public void Add(Car car)
+        public IDataResult<Car> GetById(int id)
         {
-            _context.Cars.Add(car);
-            _context.SaveChanges();
+            return new SuccessDataResult<Car>(_carDal.GetByIdAsync(id).Result);
         }
 
-
-        public void Update(Car car)
+        public IDataResult<List<CarDetailDto>> GetCarDetails()
         {
-            _context.Cars.Update(car);
-            _context.SaveChanges();
+            // karmaşık LINQ kodları yerine tek satır:
+            return new SuccessDataResult<List<CarDetailDto>>(_carDal.GetCarDetails(), "Araba detayları getirildi.");
         }
 
-        public void Delete(Car car)
+        public IResult Add(Car car)
         {
-            _context.Cars.Remove(car);
-            _context.SaveChanges();
+            if (car.DailyPrice <= 0) return new ErrorResult("Arabanın günlük fiyatı 0'dan büyük olmalıdır!");
+
+            _carDal.AddAsync(car).Wait();
+            return new SuccessResult("Araba sisteme eklendi.");
         }
 
-        public Car GetById(int id)
+        public IResult Update(Car car)
         {
-            return _context.Cars.FirstOrDefault(c => c.Id == id);
-        }
-        public List<CarDetailDto> GetCarDetails()
-        {
-            var result = from c in _context.Cars
-                         join b in _context.Brands on c.BrandId equals b.Id
-                         join cl in _context.Colors on c.ColorId equals cl.Id
-                         select new CarDetailDto
-                         {
-                             Id = c.Id,
-                             BrandName = b.Name,
-                             ColorName = cl.Name,
-                             Plate = c.Plate,
-                             DailyPrice = c.DailyPrice
-                         };
-            return result.ToList();
+            _carDal.Update(car);
+            return new SuccessResult("Araba güncellendi.");
         }
 
+        public IResult Delete(Car car)
+        {
+            var checkCar = _carDal.GetByIdAsync(car.Id).Result;
+            if (checkCar == null) return new ErrorResult("Böyle bir araba bulunamadı!");
+
+            _carDal.Delete(car);
+            return new SuccessResult("Araba sistemden silindi.");
+        }
     }
 }

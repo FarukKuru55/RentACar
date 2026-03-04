@@ -9,36 +9,46 @@ namespace RentACar.WebApi.Controllers
     public class CustomersController : ControllerBase
     {
         private readonly ICustomerService _customerService;
-
-        public CustomersController(ICustomerService customerService)
-        {
-            _customerService = customerService;
-        }
+        public CustomersController(ICustomerService customerService) => _customerService = customerService;
 
         [HttpGet("getall")]
-        public IActionResult GetAll() => Ok(_customerService.GetAll());
+        public IActionResult GetAll()
+        {
+            var result = _customerService.GetAll();
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
+        }
+
+        [HttpGet("getbyid")]
+        public IActionResult GetById(int id)
+        {
+            var result = _customerService.GetById(id);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
+        }
 
         [HttpPost("add")]
         public IActionResult Add(Customer customer)
         {
-            _customerService.Add(customer);
-            return Ok("Müşteri başarıyla kaydedildi.");
+            var result = _customerService.Add(customer);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
         }
 
         [HttpPut("update")]
         public IActionResult Update(Customer customer)
         {
-            _customerService.Update(customer);
-            return Ok("Müşteri bilgileri güncellendi.");
+            var result = _customerService.Update(customer);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
         }
 
         [HttpDelete("delete")]
-        public IActionResult Delete(int id)
+        public IActionResult Delete(Customer customer)
         {
-            var customer = _customerService.GetById(id);
-            if (customer == null) return BadRequest("Müşteri bulunamadı.");
-            _customerService.Delete(customer);
-            return Ok("Müşteri silindi.");
+            var result = _customerService.Delete(customer);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
         }
     }
 }

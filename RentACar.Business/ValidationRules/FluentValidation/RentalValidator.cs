@@ -1,4 +1,6 @@
-﻿using FluentValidation;
+﻿//Plaka boş olamaz", "Tarih geçmiş olamaz" gibi veri giriş kurallarının olduğu sınıftır.
+
+using FluentValidation;
 using RentACar.Core.Entities;
 
 namespace RentACar.Business.ValidationRules.FluentValidation

@@ -12,26 +12,43 @@ namespace RentACar.WebApi.Controllers
         public BrandsController(IBrandService brandService) => _brandService = brandService;
 
         [HttpGet("getall")]
-        public IActionResult GetAll() => Ok(_brandService.GetAll());
-
-        [HttpPost("add")]
-        public IActionResult Add(Brand brand) { _brandService.Add(brand); return Ok("Marka eklendi."); }
-
-        [HttpPut("guncelleme")]
-        public IActionResult Update(Brand brand )
+        public IActionResult GetAll()
         {
-            _brandService.Update(brand);
-            return Ok("Marka Başarı ile güncellendi!");
+            var result = _brandService.GetAll();
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
         }
 
-        [HttpDelete("sil")]
-        public IActionResult Delete (int id)
+        [HttpGet("getbyid")]
+        public IActionResult GetById(int id)
         {
-            var brandToDelete = _brandService.GetById(id);
-            if (brandToDelete == null) return BadRequest("Böyle bir marka bulunamadı!");
+            var result = _brandService.GetById(id);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
+        }
 
-            _brandService.Delete(brandToDelete);
-            return Ok("Marka başarıyla silindi");
+        [HttpPost("add")]
+        public IActionResult Add(Brand brand)
+        {
+            var result = _brandService.Add(brand);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
+        }
+
+        [HttpPut("update")]
+        public IActionResult Update(Brand brand)
+        {
+            var result = _brandService.Update(brand);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
+        }
+
+        [HttpDelete("delete")]
+        public IActionResult Delete(Brand brand)
+        {
+            var result = _brandService.Delete(brand);
+            if (result.Success) return Ok(result);
+            return BadRequest(result);
         }
     }
 }

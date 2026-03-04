@@ -2,6 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using RentACar.DataAccess.Concrete;
 using RentACar.Business.Abstract;
 using RentACar.Business.Concrete;
+using RentACar.DataAccess.Abstract;
+using RentACar.DataAccess.Concrete.EntityFramework;
+
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,13 +15,20 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<RentACarContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
-// 2. BAÐIMLILIK ENJEKSÝYONU (Dependency Injection) - EKSÝK OLAN KISIM BURASIYDI
-// Sisteme diyoruz ki: "ICarService istenirse git CarManager'ý çalýþtýr."
+// --- SERVICES ---
 builder.Services.AddScoped<ICarService, CarManager>();
 builder.Services.AddScoped<IBrandService, BrandManager>();
 builder.Services.AddScoped<IColorService, ColorManager>();
 builder.Services.AddScoped<ICustomerService, CustomerManager>();
 builder.Services.AddScoped<IRentalService, RentalManager>();
+
+// --- DATA ACCESS (BUNLAR EKSÝK!) ---
+builder.Services.AddScoped<ICarDal, EfCarDal>();
+builder.Services.AddScoped<IBrandDal, EfBrandDal>();
+builder.Services.AddScoped<IColorDal, EfColorDal>();
+builder.Services.AddScoped<ICustomerDal, EfCustomerDal>();
+builder.Services.AddScoped<IRentalDal, EfRentalDal>();
+
 // 3. Controller desteði
 builder.Services.AddControllers();
 

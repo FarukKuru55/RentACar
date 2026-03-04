@@ -1,44 +1,45 @@
 ﻿using RentACar.Business.Abstract;
-using RentACar.DataAccess.Concrete;
+using RentACar.DataAccess.Abstract;
 using RentACar.Core.Entities;
+using RentACar.Core.Utilities.Results;
 
 namespace RentACar.Business.Concrete
 {
     public class ColorManager : IColorService
     {
-        private readonly RentACarContext _context;
+        private readonly IColorDal _colorDal;
 
-        public ColorManager(RentACarContext context)
+        public ColorManager(IColorDal colorDal)
         {
-            _context = context;
+            _colorDal = colorDal;
         }
 
-        public List<Color> GetAll()
+        public IDataResult<List<Color>> GetAll()
         {
-            return _context.Colors.ToList();
+            return new SuccessDataResult<List<Color>>(_colorDal.GetAllAsync().Result);
         }
 
-        public Color GetById(int id)
+        public IDataResult<Color> GetById(int id)
         {
-            return _context.Colors.FirstOrDefault(c => c.Id == id);
+            return new SuccessDataResult<Color>(_colorDal.GetByIdAsync(id).Result);
         }
 
-        public void Add(Color color)
+        public IResult Add(Color color)
         {
-            _context.Colors.Add(color);
-            _context.SaveChanges();
+            _colorDal.AddAsync(color).Wait();
+            return new SuccessResult("Renk eklendi.");
         }
 
-        public void Update(Color color)
+        public IResult Update(Color color)
         {
-            _context.Colors.Update(color);
-            _context.SaveChanges();
+            _colorDal.Update(color);
+            return new SuccessResult("Renk güncellendi.");
         }
 
-        public void Delete(Color color)
+        public IResult Delete(Color color)
         {
-            _context.Colors.Remove(color);
-            _context.SaveChanges();
+            _colorDal.Delete(color);
+            return new SuccessResult("Renk silindi.");
         }
     }
 }
