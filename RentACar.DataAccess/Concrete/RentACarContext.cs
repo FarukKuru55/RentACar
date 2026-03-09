@@ -5,21 +5,9 @@ namespace RentACar.DataAccess.Concrete
 {
     public class RentACarContext : DbContext
     {
-        public RentACarContext()
-        {
-        }
-
+        // Program.cs'den gelen ayarları base'e gönderir
         public RentACarContext(DbContextOptions<RentACarContext> options) : base(options)
         {
-        }
-
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            if (!optionsBuilder.IsConfigured)
-            {
-                var connectionString = "Server=localhost;Port=3308;Database=RentACarDb;Uid=root;Pwd=;";
-                optionsBuilder.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
-            }
         }
 
         public DbSet<Car> Cars { get; set; }

@@ -20,4 +20,4 @@ namespace RentACar.Business.ValidationRules.FluentValidation
                 .WithMessage("Kiralama tarihi bugünden eski olamaz.");
         }
     }
-}
+} 

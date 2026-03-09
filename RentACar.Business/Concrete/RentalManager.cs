@@ -1,28 +1,33 @@
 ﻿using RentACar.Business.Abstract;
-using RentACar.DataAccess.Concrete;
+using RentACar.DataAccess.Abstract;
 using RentACar.Core.Entities;
 using RentACar.Core.DTOs;
 using RentACar.Core.Utilities.Results;
+using AutoMapper;
 
 namespace RentACar.Business.Concrete
 {
     public class RentalManager : IRentalService
     {
-        private readonly RentACarContext _context;
+        private readonly IRentalDal _rentalDal;
+        private readonly IMapper _mapper;
 
-        public RentalManager(RentACarContext context)
+        public RentalManager(IRentalDal rentalDal, IMapper mapper)
         {
-            _context = context;
+            _rentalDal = rentalDal;
+            _mapper = mapper;
         }
 
         public IDataResult<List<Rental>> GetAll()
         {
-            return new SuccessDataResult<List<Rental>>(_context.Rentals.ToList(), "Kiralamalar listelendi.");
+            var result = _rentalDal.GetAllAsync().GetAwaiter().GetResult();
+            return new SuccessDataResult<List<Rental>>(result, "Kiralamalar listelendi.");
         }
 
         public IResult Add(Rental rental)
         {
-            var isCarBusy = _context.Rentals.Any(r => r.CarId == rental.CarId && r.ReturnDate == null);
+            var rentals = _rentalDal.GetAllAsync().GetAwaiter().GetResult();
+            var isCarBusy = rentals.Any(r => r.CarId == rental.CarId && r.ReturnDate == null);
 
             if (isCarBusy)
             {
@@ -30,42 +35,29 @@ namespace RentACar.Business.Concrete
             }
 
             rental.RentDate = DateTime.Now;
-            _context.Rentals.Add(rental);
-            _context.SaveChanges();
+            _rentalDal.AddAsync(rental).GetAwaiter().GetResult(); // Generic Add metodu
 
             return new SuccessResult("Kiralama işlemi başarıyla tamamlandı.");
         }
 
         public IDataResult<List<RentalDetailDto>> GetRentalDetails()
         {
-            var result = from r in _context.Rentals
-                         join c in _context.Cars on r.CarId equals c.Id
-                         join cust in _context.Customers on r.CustomerId equals cust.Id
-                         select new RentalDetailDto
-                         {
-                             Id = r.Id,
-                             CarPlate = c.Plate,
-                             CustomerName = cust.FirstName + " " + cust.LastName,
-                             RentDate = r.RentDate,
-                             ReturnDate = r.ReturnDate
-                         };
-            return new SuccessDataResult<List<RentalDetailDto>>(result.ToList(), "Kiralama detayları listelendi.");
+            return new SuccessDataResult<List<RentalDetailDto>>(_rentalDal.GetRentalDetails(), "Kiralama detayları listelendi.");
         }
 
         public IResult Update(Rental rental)
         {
-            _context.Rentals.Update(rental);
-            _context.SaveChanges();
+            _rentalDal.Update(rental); // Generic Update metodu
             return new SuccessResult("Kiralama güncellendi.");
         }
 
         public IResult UpdateReturnDate(int rentalId)
         {
-            var rental = _context.Rentals.FirstOrDefault(r => r.Id == rentalId);
+            var rental = _rentalDal.GetByIdAsync(rentalId).GetAwaiter().GetResult();
             if (rental != null)
             {
                 rental.ReturnDate = DateTime.Now;
-                _context.SaveChanges();
+                _rentalDal.Update(rental);
                 return new SuccessResult("Araç teslim alındı.");
             }
             return new ErrorResult("Kiralama kaydı bulunamadı.");
@@ -73,8 +65,7 @@ namespace RentACar.Business.Concrete
 
         public IResult Delete(Rental rental)
         {
-            _context.Rentals.Remove(rental);
-            _context.SaveChanges();
+            _rentalDal.Delete(rental); // Generic Delete metodu
             return new SuccessResult("Kiralama kaydı silindi.");
         }
     }

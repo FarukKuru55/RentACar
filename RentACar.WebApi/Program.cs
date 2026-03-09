@@ -4,48 +4,49 @@ using RentACar.Business.Abstract;
 using RentACar.Business.Concrete;
 using RentACar.DataAccess.Abstract;
 using RentACar.DataAccess.Concrete.EntityFramework;
-
-
+using RentACar.Business.MappingProfiles; 
+using RentACar.WebApi.Middleware;
+using AutoMapper;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. MySQL Baðlantý Ayarý
+// 1. Veritabaný Baðlantýsý (Güvenli Alan: Þifreler appsettings.json'da)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Services.AddDbContext<RentACarContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
-// --- SERVICES ---
+// 2. Business Layer Kayýtlarý (Manager'lar)
 builder.Services.AddScoped<ICarService, CarManager>();
 builder.Services.AddScoped<IBrandService, BrandManager>();
 builder.Services.AddScoped<IColorService, ColorManager>();
 builder.Services.AddScoped<ICustomerService, CustomerManager>();
 builder.Services.AddScoped<IRentalService, RentalManager>();
 
-// --- DATA ACCESS (BUNLAR EKSÝK!) ---
+// 3. Data Access Layer Kayýtlarý (DAL'lar)
 builder.Services.AddScoped<ICarDal, EfCarDal>();
 builder.Services.AddScoped<IBrandDal, EfBrandDal>();
 builder.Services.AddScoped<IColorDal, EfColorDal>();
 builder.Services.AddScoped<ICustomerDal, EfCustomerDal>();
 builder.Services.AddScoped<IRentalDal, EfRentalDal>();
 
-// 3. Controller desteði
+// 4. Profesyonel Araçlar
 builder.Services.AddControllers();
-
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddAutoMapper(typeof(MappingProfile));
 
 var app = builder.Build();
 
-// Swagger ve Middleware ayarlarý
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+// 5. Global Hata Bekçisi (Middleware) Try-catch yazmamýzý gerek kalmadý
+app.UseMiddleware<ExceptionMiddleware>();
+
 app.UseHttpsRedirection();
-
 app.MapControllers();
-
 app.Run();

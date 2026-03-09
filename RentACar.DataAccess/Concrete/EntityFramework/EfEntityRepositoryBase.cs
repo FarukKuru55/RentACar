@@ -1,59 +1,48 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RentACar.Core.DataAccess.Abstract;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace RentACar.DataAccess.Concrete.EntityFramework
 {
     public class EfEntityRepositoryBase<TEntity, TContext> : IEntityRepository<TEntity>
         where TEntity : class, new()
-        where TContext : DbContext, new()
+        where TContext : DbContext
     {
+        protected readonly TContext _context;
+
+        // Context artık dışarıdan enjekte ediliyor
+        public EfEntityRepositoryBase(TContext context)
+        {
+            _context = context;
+        }
+
         public async Task<List<TEntity>> GetAllAsync()
         {
-            using (TContext context = new TContext())
-            {
-                return await context.Set<TEntity>().ToListAsync();
-            }
+            return await _context.Set<TEntity>().ToListAsync();
         }
 
         public async Task<TEntity> GetByIdAsync(int id)
         {
-            using (TContext context = new TContext())
-            {
-                return await context.Set<TEntity>().FindAsync(id);
-            }
+            return await _context.Set<TEntity>().FindAsync(id);
         }
 
         public async Task AddAsync(TEntity entity)
         {
-            using (TContext context = new TContext())
-            {
-                var addedEntity = context.Entry(entity);
-                addedEntity.State = EntityState.Added;
-                await context.SaveChangesAsync();
-            }
+            _context.Entry(entity).State = EntityState.Added;
+            await _context.SaveChangesAsync();
         }
 
         public void Update(TEntity entity)
         {
-            using (TContext context = new TContext())
-            {
-                var updatedEntity = context.Entry(entity);
-                updatedEntity.State = EntityState.Modified;
-                context.SaveChanges();
-            }
+            _context.Entry(entity).State = EntityState.Modified;
+            _context.SaveChanges();
         }
 
         public void Delete(TEntity entity)
         {
-            using (TContext context = new TContext())
-            {
-                var deletedEntity = context.Entry(entity);
-                deletedEntity.State = EntityState.Deleted;
-                context.SaveChanges();
-            }
+            _context.Entry(entity).State = EntityState.Deleted;
+            _context.SaveChanges();
         }
     }
 }
